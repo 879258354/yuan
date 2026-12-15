@@ -1,0 +1,8 @@
+﻿{
+  "name": "@yuan/automation",
+  "version": "0.1.0",
+  "description": "元 automation engine - declarative rules based on event bus",
+  "main": "src/autopilot.ts",
+  "types": "src/autopilot.ts",
+  "license": "MIT"
+}

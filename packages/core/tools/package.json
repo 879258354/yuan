@@ -1,0 +1,8 @@
+﻿{
+  "name": "@yuan/tools",
+  "version": "0.1.0",
+  "description": "Shared built-in tools for 元 agents",
+  "main": "src/builtin.ts",
+  "types": "src/builtin.ts",
+  "license": "MIT"
+}

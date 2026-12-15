@@ -1,0 +1,17 @@
+﻿{
+  "name": "@yuan/mcp",
+  "version": "0.1.0",
+  "description": "元 MCP Implementation - Model Context Protocol with JSON-RPC",
+  "type": "module",
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "scripts": {
+    "build": "tsc",
+    "test": "vitest"
+  },
+  "dependencies": {},
+  "devDependencies": {
+    "typescript": "^5.5.0"
+  },
+  "license": "MIT"
+}

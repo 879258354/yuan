@@ -1,0 +1,51 @@
+<!doctype html><html><head><meta charset="utf-8">
+<style>
+  html,body{margin:0;padding:0;background:#13161c;overflow:hidden}
+  .phone{position:absolute;left:20px;top:10px;width:390px;height:700px;border-radius:30px;overflow:hidden;
+    box-shadow:0 20px 60px rgba(0,0,0,.6);border:7px solid #05070a;background:#000;box-sizing:content-box}
+  iframe{width:100%;height:100%;border:0;display:block}
+  .hint{position:absolute;left:465px;top:20px;color:#6b7280;font:13px/1.7 system-ui;white-space:pre-line}
+</style></head><body>
+<div class="phone"><iframe id="f" src="/m"></iframe></div>
+<div class="hint" id="hint">…</div>
+<script>
+  var q = new URLSearchParams(location.search).get('open') || 'home';
+  var f = document.getElementById('f');
+  var hint = document.getElementById('hint');
+  function log(t){ hint.textContent = t; }
+  // 预览时清掉 Service Worker，避免读到旧脚本
+  if (navigator.serviceWorker) {
+    navigator.serviceWorker.getRegistrations().then(function(rs){ rs.forEach(function(r){ r.unregister(); }); });
+    if (window.caches) caches.keys().then(function(ks){ ks.forEach(function(k){ caches.delete(k); }); });
+  }
+  f.addEventListener('load', function () {
+    var w = f.contentWindow;
+    try {
+      if (!w.localStorage.getItem('m.server')) {
+        w.localStorage.setItem('m.server', w.location.origin);
+        setTimeout(function(){ w.location.reload(); }, 60);
+        return;
+      }
+    } catch (e) { log('ERR ' + e.message); return; }
+    setTimeout(function () {
+      try {
+        var app = w.__mApp;
+        if (!app) { log('app not ready'); return; }
+        if (q === 'menu') app.openMenu();
+        else if (q === 'notes') app.openNotes();
+        else if (q === 'settings') app.openSettings();
+        else if (q === 'browser') app.openBrowser();
+        else if (q === 'toolbox') w.__mApp.openToolbox && w.__mApp.openToolbox();
+        else if (q === 'chats') w.__mApp.openChats && w.__mApp.openChats();
+        else if (q === 'webtabs') w.__mApp.openWebTabs && w.__mApp.openWebTabs();
+        else if (q === 'chat') {
+          fetch('/api/sessions').then(function(r){return r.json()}).then(function(list){
+            if (list && list[0]) app.openChat(list[0].id);
+          });
+        }
+        log('preview · ' + q);
+      } catch (e) { log('ERR ' + e.message); }
+    }, 900);
+  });
+</script>
+</body></html>

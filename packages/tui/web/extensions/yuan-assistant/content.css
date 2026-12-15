@@ -1,0 +1,16 @@
+#__yuan_bubble {
+  position: fixed;
+  z-index: 2147483647;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: #2563eb;
+  color: #fff;
+  font: 600 15px/1 -apple-system, "PingFang SC", sans-serif;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 8px 22px rgba(37, 99, 235, 0.45);
+  cursor: pointer;
+  user-select: none;
+}

@@ -1,0 +1,662 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>元浏览器 · UI 原型（新风格）</title>
+<style>
+  :root{
+    --bar-h:56px;
+    --bg:#000; --panel:#16171a; --panel2:#1d1e22; --tile:#26272c;
+    --fg:#f1f2f4; --dim:#8b909a; --faint:#5c616b; --line:#24252a;
+    --accent:#2563eb; --accent-soft:#1b2a4d; --ok:#34d399; --danger:#e11d48;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;scrollbar-width:none;-ms-overflow-style:none}
+  *::-webkit-scrollbar{display:none;width:0;height:0}
+  html,body{margin:0;height:100%;overflow:hidden}
+  body{position:fixed;inset:0;background:#141518;color:var(--fg);font:15px/1.5 -apple-system,"PingFang SC","Segoe UI",system-ui,sans-serif;
+    display:flex;align-items:center;justify-content:center;gap:28px}
+  @media (max-width:780px){ body{display:block;background:var(--bg)} .stage{margin:0} .frame{display:none} }
+
+  .stage{display:flex;align-items:center;justify-content:center;gap:28px}
+  .phone{width:390px;height:min(820px,94vh);border-radius:38px;overflow:hidden;position:relative;background:var(--bg);
+    box-shadow:0 30px 90px rgba(0,0,0,.7);border:8px solid #090a0c}
+  @media (max-width:780px){ .phone{width:100vw;height:100dvh;border:0;border-radius:0;box-shadow:none} }
+  .app{position:absolute;inset:0;display:flex;flex-direction:column;overflow:hidden}
+  .screen{position:absolute;inset:0;display:none;flex-direction:column;background:var(--bg);overflow:hidden;
+    padding-bottom:calc(var(--bar-h) + env(safe-area-inset-bottom))}
+  .screen.on{display:flex}
+  .scroll{flex:1;min-height:0;overflow-y:auto;padding-bottom:calc(var(--bar-h) + env(safe-area-inset-bottom) + 16px)}
+  .scroll::-webkit-scrollbar{width:0}
+
+  /* 页面头：大标题 + 圆形按钮（对应截图右上分享/设置） */
+  .head{display:flex;align-items:center;gap:12px;padding:calc(env(safe-area-inset-top) + 18px) 18px 12px}
+  .head .logo{width:52px;height:52px;flex:0 0 52px;border-radius:50%;background:#1b1c20;display:flex;align-items:center;justify-content:center;color:#c7cbd3}
+  .head .logo svg{width:30px;height:30px}
+  .head .ttl{flex:1;min-width:0;font-size:19px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .round{width:44px;height:44px;flex:0 0 44px;border-radius:50%;background:#1b1c20;display:flex;align-items:center;justify-content:center;color:#cfd3da;border:0}
+  .round:active{background:#26272c}
+  .round svg{width:19px;height:19px}
+
+  /* 主页自定义按钮 */
+  .grid5{display:grid;grid-template-columns:repeat(5,1fr);gap:22px 4px;margin:36px 16px 0}
+  .gapp{display:flex;flex-direction:column;align-items:center;gap:9px;background:none;border:0;color:#c9cdd5;font-size:11.5px}
+  .gapp .gi{width:54px;height:54px;border-radius:17px;display:flex;align-items:center;justify-content:center;color:#fff;
+    box-shadow:0 6px 16px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.18)}
+  .gapp .gi svg{width:24px;height:24px}
+  .gapp:active .gi{filter:brightness(1.15)}
+  .g-green{background:linear-gradient(160deg,#34d399,#059669)}
+  .g-blue{background:linear-gradient(160deg,#60a5fa,#2563eb)}
+  .g-indigo{background:linear-gradient(160deg,#818cf8,#4f46e5)}
+  .g-orange{background:linear-gradient(160deg,#fbbf24,#f97316)}
+  .g-pink{background:linear-gradient(160deg,#fb7185,#e11d48)}
+  .g-slate{background:linear-gradient(160deg,#3f4757,#1b2028)}
+  .g-gray{background:linear-gradient(160deg,#9ca3af,#4b5563)}
+  body.searching .bar{display:none}
+  body.searching #search{padding-bottom:0}
+
+  /* 卡片 + 分组标题 */
+  .group{margin:18px 12px 0}
+  .gh{font-size:13px;color:var(--dim);padding:0 8px 8px;font-weight:500}
+  .card{background:var(--panel);border-radius:22px;overflow:hidden}
+  .row{display:flex;align-items:center;gap:13px;min-height:64px;padding:0 16px;width:100%;background:none;border:0;color:var(--fg);font-size:15.5px;text-align:left}
+  .row+.row{border-top:1px solid var(--line)}
+  .row:active{background:var(--panel2)}
+  .rico{width:40px;height:40px;flex:0 0 40px;border-radius:12px;display:flex;align-items:center;justify-content:center}
+  .rico svg{width:20px;height:20px}
+  .lb{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .rv{font-size:13.5px;color:var(--faint);max-width:52%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .chev{color:var(--faint);font-size:17px;line-height:1}
+  .i-lav{background:#2a2740;color:#b9a8ff}
+  .i-blue{background:#16233d;color:#6ea8ff}
+  .i-org{background:#2e2114;color:#f5a54a}
+  .i-grn{background:#16291f;color:#4ade80}
+  .i-pnk{background:#2e1720;color:#fb7185}
+  .i-cyn{background:#122a2e;color:#22d3ee}
+  .i-gry{background:#232429;color:#aab0ba}
+
+  /* 功能网格（截图 1 的常用功能） */
+  .tools{display:grid;grid-template-columns:repeat(4,1fr);gap:20px 8px;padding:16px 14px 6px}
+  .tool{display:flex;flex-direction:column;align-items:center;gap:8px;background:none;border:0;color:var(--fg);font-size:12px;position:relative}
+  .tico{width:56px;height:56px;border-radius:17px;background:var(--tile);display:flex;align-items:center;justify-content:center;color:#d2d6de}
+  .tico svg{width:25px;height:25px}
+  .tool.on .tico{background:var(--accent);color:#fff}
+  .tool.red .tico{background:#7f1d1d;color:#fecaca}
+  .tool:active .tico{filter:brightness(1.2)}
+  .tool.off{opacity:.42;pointer-events:none}
+  .badge{position:absolute;top:-2px;right:8px;min-width:16px;height:16px;border-radius:8px;background:var(--accent);color:#fff;
+    font-size:9.5px;display:flex;align-items:center;justify-content:center;padding:0 4px}
+
+  /* 主页字标 + 地址胶囊 */
+  .brand{text-align:center;font-size:34px;font-weight:200;letter-spacing:.22em;text-indent:.22em;color:#f5f6f8;padding:0}
+  .search{display:flex;align-items:center;gap:9px;margin:0 26px;height:54px;padding:0 16px;border-radius:999px;
+    background:transparent;border:1px solid #3d4048}
+  .search input{flex:1;border:0;background:none;outline:none;color:var(--fg);font-size:15px}
+  .search input::placeholder{color:var(--faint)}
+  .search .scan{width:26px;height:26px;flex:0 0 26px;color:#c9ccd4;display:flex;align-items:center;justify-content:center}
+  .search .scan svg{width:20px;height:20px}
+  .search .go{width:32px;height:32px;border-radius:50%;display:none;align-items:center;justify-content:center;background:var(--accent);color:#fff}
+  .extcard{margin:16px 12px 0;background:var(--panel);border-radius:22px;padding:14px 16px 18px}
+  .extcard .ch{display:flex;align-items:center;font-size:15px;font-weight:600;margin-bottom:12px}
+  .extcard .all{margin-left:auto;font-size:12px;color:#7ea6ff;background:#132446;padding:4px 10px;border-radius:999px}
+  .extrow{display:flex;align-items:center;gap:10px;font-size:13px}
+  .extlogo{width:44px;height:44px;border-radius:12px;background:#232429;display:flex;align-items:center;justify-content:center;font-size:20px}
+
+  /* 网页 */
+  #web{background:#fff;color:#17181c}
+  .page{flex:1;overflow-y:auto;padding-bottom:calc(var(--bar-h) + env(safe-area-inset-bottom))}
+  .hero{height:148px;background:linear-gradient(135deg,#1f2937,#3b82f6 55%,#22d3ee);position:relative}
+  .hero b{position:absolute;left:16px;bottom:14px;color:#fff;font-size:19px}
+  .art{padding:16px 18px 26px}
+  .art h1{font-size:21px;line-height:1.35;margin:0 0 8px}
+  .art .meta{font-size:11.5px;color:#6b7280;margin-bottom:14px}
+  .art p{font-size:14.5px;line-height:1.85;color:#33363d;margin:0 0 12px}
+  .sel{background:rgba(37,99,235,.18)}
+  .ad{height:72px;border-radius:12px;background:#f1f3f6;display:flex;align-items:center;justify-content:center;color:#9aa1ad;font-size:11px;margin:14px 0}
+
+  /* 底部栏（按截图的黑色胶囊风格） */
+  .bar{position:absolute;left:0;right:0;bottom:0;height:calc(var(--bar-h) + env(safe-area-inset-bottom));
+    display:flex;align-items:center;gap:4px;padding:0 8px env(safe-area-inset-bottom);
+    background:#0a0b0d;border-top:1px solid #1b1c20;z-index:20}
+  .bbtn{width:40px;height:40px;flex:0 0 40px;border:0;background:none;border-radius:12px;color:#cfd3da;display:flex;align-items:center;justify-content:center}
+  .bbtn svg{width:20px;height:20px}
+  .bbtn:active{background:#1b1c20}
+  .addr{flex:1;min-width:0;height:38px;border-radius:12px;background:#17181b;border:1px solid #26272c;
+    display:flex;align-items:center;gap:7px;padding:0 12px;font-size:12.5px;color:#9aa0aa}
+  .addr svg{width:12px;height:12px;flex:0 0 12px}
+  .addr span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .num{min-width:30px;height:28px;flex:0 0 auto;border-radius:8px;border:1.5px solid #3a3c43;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600}
+
+  /* 搜索页（对应截图 4） */
+  .shead{display:flex;align-items:center;gap:10px;padding:calc(env(safe-area-inset-top) + 12px) 12px}
+  .shead .t{flex:1;text-align:center;font-size:18px;font-weight:600}
+  .slist{margin:10px 12px 0;background:var(--panel);border-radius:22px;overflow:hidden;flex:1;min-height:0;overflow-y:auto}
+  .srow{display:flex;align-items:center;gap:12px;height:62px;padding:0 16px;border-top:1px solid var(--line)}
+  .srow:first-child{border-top:0}
+  .srow .si{width:34px;height:34px;flex:0 0 34px;border-radius:50%;background:#232429;display:flex;align-items:center;justify-content:center;color:#cfd3da;font-size:13px}
+  .srow .st{flex:1;min-width:0;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#c9cdd5}
+  .srow .st.hi{color:#6ea8ff}
+  .srow .sx{color:#6f747e;font-size:15px;padding:0 4px}
+  .sbottom{position:absolute;left:0;right:0;bottom:0;padding:10px 12px calc(12px + env(safe-area-inset-bottom));
+    background:#0b0c0e;border-top:1px solid #1b1c20}
+  .sinput{display:flex;align-items:center;gap:10px;height:50px;border-radius:16px;border:2px solid #4d7fe0;background:#101317;padding:0 10px 0 12px}
+  .sinput .eng{width:26px;height:26px;border-radius:8px;background:#2a2b31;display:flex;align-items:center;justify-content:center;font-size:13px;color:#8fb6ff}
+  .sinput input{flex:1;border:0;background:none;outline:none;color:#fff;font-size:15px}
+  .sinput .x{color:#8b909a;font-size:16px}
+  .chips{display:flex;gap:8px;padding-top:10px}
+  .chip{height:32px;padding:0 12px;border-radius:9px;background:#1b1c20;color:#c9cdd5;font-size:12.5px;display:flex;align-items:center}
+  .chip.key{background:#232429;color:#9aa0aa}
+
+  /* 元工作台 */
+  .ytabs{display:flex;gap:6px;padding:0 14px 10px}
+  .ytab{flex:1;height:38px;border-radius:10px;background:var(--panel);color:var(--dim);font-size:13px;border:0}
+  .ytab.on{background:var(--panel2);color:var(--fg)}
+  .ybody{display:none;flex:1;min-height:0;overflow-y:auto;padding:2px 14px 14px}
+  .ybody.on{display:block}
+  .bubble{max-width:84%;padding:10px 13px;border-radius:14px;background:var(--panel);font-size:14px;line-height:1.65;margin:8px 0}
+  .bubble.me{margin-left:auto;background:#15305f;color:#e8f0ff}
+  .nrow{display:flex;align-items:center;gap:11px;padding:13px 12px;background:var(--panel);border-radius:14px;margin-bottom:8px}
+  .nrow .nt{flex:1;min-width:0}
+  .nrow b{display:block;font-size:14px;font-weight:500}
+  .nrow span{font-size:11px;color:var(--dim)}
+  .tick{width:22px;height:22px;flex:0 0 22px;border-radius:7px;border:1.6px solid #3a3c43;
+    display:flex;align-items:center;justify-content:center;color:transparent;font-size:13px}
+  .tick.on{background:var(--accent);border-color:var(--accent);color:#fff}
+  .yin{flex:1;height:40px;border-radius:11px;background:var(--panel);border:1px solid var(--line);color:var(--fg);padding:0 12px;font-size:13px}
+  .ybtn{width:66px;border-radius:11px;background:var(--accent);color:#fff;border:0;font-size:13px}
+  .wide-btn{width:100%;height:44px;border-radius:12px;background:var(--accent);color:#fff;border:0;font-size:13.5px}
+  .chat-in{display:none;gap:8px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));border-top:1px solid var(--line);background:#0a0b0d}
+  .chat-in.show{display:flex}
+  .chat-in input{flex:1;height:40px;border-radius:12px;background:var(--panel);border:1px solid var(--line);color:var(--fg);padding:0 12px;font-size:14px}
+  .chat-in button{width:64px;border-radius:12px;background:var(--accent);color:#fff;border:0;font-size:13px}
+
+  /* 对话：和 PC 一致的「一轮一张卡」 */
+  .turn{background:var(--panel);border:1px solid var(--line);border-radius:14px;margin-bottom:10px;overflow:hidden}
+  .turn .q{display:flex;align-items:flex-start;gap:8px;padding:10px 12px;background:var(--panel2);font-size:13.5px;font-weight:500;line-height:1.5}
+  .turn .q span{margin-left:auto;flex:0 0 auto;color:var(--dim);font-size:10.5px;font-weight:400;padding-top:2px}
+  .turn .a{padding:10px 12px}
+  .turn .state{display:flex;align-items:center;gap:6px;font-size:11.5px;color:var(--dim);margin-bottom:7px}
+  .turn .spin{width:10px;height:10px;border-radius:50%;border:1.5px solid var(--dim);border-top-color:var(--accent);animation:spin .9s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .turn .steps{display:flex;gap:6px;overflow-x:auto;margin-bottom:8px;scrollbar-width:none}
+  .turn .step{flex:0 0 auto;font-size:10.5px;padding:4px 9px;border-radius:999px;background:#1b1d22;color:var(--dim);white-space:nowrap}
+  .turn .step.done{color:#9db8ff;background:#141d2e}
+  .turn .text{font-size:14px;line-height:1.75;color:var(--fg)}
+  .turn .text p{margin:0 0 8px}
+
+  /* 抽屉 / 面板 */
+  .mask{position:absolute;inset:0;background:rgba(0,0,0,.55);opacity:0;pointer-events:none;transition:.2s;z-index:30}
+  .mask.on{opacity:1;pointer-events:auto}
+  .sheet{position:absolute;left:0;right:0;bottom:0;z-index:31;background:#131417;border-radius:24px 24px 0 0;
+    padding:8px 12px calc(14px + env(safe-area-inset-bottom));transform:translateY(102%);transition:transform .28s cubic-bezier(.32,.72,.28,1)}
+  .sheet.on{transform:none}
+  .grab{width:38px;height:4px;border-radius:2px;background:#33353c;margin:2px auto 12px}
+  .mrow{display:flex;align-items:center;gap:12px;height:50px;padding:0 10px;border-radius:12px;font-size:14px;color:var(--fg)}
+  .mrow:active{background:#1b1c20}
+  .mrow .mi{width:30px;height:30px;flex:0 0 30px;border-radius:9px;background:#232429;display:flex;align-items:center;justify-content:center;color:#aab0ba}
+  .mrow .mi svg{width:16px;height:16px}
+  .mrow em{margin-left:auto;font-style:normal;font-size:11.5px;color:var(--faint)}
+
+  
+  
+  .conn{position:absolute;right:16px;top:calc(env(safe-area-inset-top) + 12px);font-size:10px;color:#4ade80;z-index:16}
+
+  /* 勾选（替代开关） */
+  .ck{width:24px;height:24px;flex:0 0 24px;border-radius:7px;border:1.6px solid #3a3c43;display:flex;align-items:center;justify-content:center;color:transparent;font-size:14px}
+  .row.on .ck,.ck.on{background:var(--accent);border-color:var(--accent);color:#fff}
+
+  .frame{display:flex;flex-direction:column;gap:9px;width:236px;color:#8b909a;font-size:13px}
+  .frame h3{color:#f1f2f4;font-size:14px;margin:0 0 2px}
+  .frame button{padding:9px 12px;border-radius:10px;background:#1b1c20;color:#cfd5e0;border:1px solid #26272c;text-align:left;font-size:13px}
+  .frame button:hover{background:#232429}
+  .frame .hint{font-size:11.5px;line-height:1.7;color:#6f7683;margin-top:4px}
+
+  .toast{position:absolute;left:50%;bottom:calc(var(--bar-h) + 22px);transform:translate(-50%,8px);background:rgba(28,30,36,.96);
+    padding:8px 13px;border-radius:11px;font-size:12px;opacity:0;pointer-events:none;transition:.2s;z-index:50;color:#f1f2f4}
+  .toast.on{opacity:1;transform:translate(-50%,0)}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute">
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 10.5L12 3l9 7.5M5 10v10h14V10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M21 21l-4.5-4.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+  <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-share" viewBox="0 0 24 24"><circle cx="6" cy="12" r="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="18" cy="6" r="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="18" cy="18" r="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8.4 10.8l7.2-3.6M8.4 13.2l7.2 3.6" stroke="currentColor" stroke-width="1.8"/></symbol>
+  <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.2 1 5.9L12 17l-5.2 2.8 1-5.9L3.5 9.7l5.9-.8z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M12 7v5l3 2" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></symbol>
+  <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="7" height="7" rx="1.6" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.6" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.6" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.6" fill="none" stroke="currentColor" stroke-width="1.8"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></symbol>
+  <symbol id="i-cloud" viewBox="0 0 24 24"><path d="M7 18a4.5 4.5 0 0 1-.4-9A6 6 0 0 1 18 10.5 3.8 3.8 0 0 1 17.5 18z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></symbol>
+  <symbol id="i-sync" viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M20 4v7h-7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-brush" viewBox="0 0 24 24"><path d="M14 4l6 6-8 8-4 1 1-4z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M5 20c1.5 0 3-1.2 3-3" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></symbol>
+  <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M18 15l.9 2.1L21 18l-2.1.9L18 21l-.9-2.1L15 18l2.1-.9z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M8 12.5l2.6 2.5L16 9.5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M9.5 9.2A2.6 2.6 0 0 1 14.5 10c0 1.6-2.5 1.8-2.5 3.4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><circle cx="12" cy="17" r="1" fill="currentColor"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M12 11v6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="12" cy="8" r="1.1" fill="currentColor"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></symbol>
+  <symbol id="i-ext" viewBox="0 0 24 24"><path d="M10 3h4v3.2a2 2 0 1 0 0 3.6V13h3.2a2 2 0 1 1 3.6 0H24v4a2 2 0 0 1-2 2h-3v-3.2a2 2 0 1 0-3.6 0V19H9v-3.2a2 2 0 1 1-3.6 0V19H2a2 2 0 0 1-2-2v-4h3.2a2 2 0 1 0 0-3.6H0V5a2 2 0 0 1 2-2h4v3.2a2 2 0 1 0 3.6 0z" fill="none" stroke="currentColor" stroke-width="1.3"/></symbol>
+  <symbol id="i-dl" viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 19h16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+  <symbol id="i-hist" viewBox="0 0 24 24"><path d="M3.5 12a8.5 8.5 0 1 0 2.6-6.1" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M3 4v5h5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 8v4.5l3 1.8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+</svg>
+
+<div class="stage">
+  <div class="phone">
+    <div class="app">
+
+      <!-- ============ 主页：字标 + 提问 + 自定义按钮（按图） ============ -->
+      <section class="screen on" id="home">
+        <div class="scroll" style="padding-bottom:calc(var(--bar-h) + env(safe-area-inset-bottom))">
+          <div class="brand" style="padding:18vh 0 26px">YUAN</div>
+
+          <div class="search" id="home-ask">
+            <span class="scan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M4 9V5.5A1.5 1.5 0 0 1 5.5 4H9"/><path d="M20 9V5.5A1.5 1.5 0 0 0 18.5 4H15"/><path d="M4 15v3.5A1.5 1.5 0 0 0 5.5 20H9"/><path d="M20 15v3.5a1.5 1.5 0 0 1-1.5 1.5H15"/></svg></span>
+            <input id="addr-in" placeholder="" autocomplete="off" spellcheck="false" readonly>
+          </div>
+
+          <div class="grid5" id="home-apps">
+            <button class="gapp" data-toast="对话"><span class="gi g-green"><svg><use href="#i-spark"/></svg></span>对话</button>
+            <button class="gapp" data-toast="笔记"><span class="gi g-blue"><svg><use href="#i-book"/></svg></span>笔记</button>
+            <button class="gapp" data-toast="知识库"><span class="gi g-indigo"><svg><use href="#i-grid"/></svg></span>知识库</button>
+            <button class="gapp" data-toast="文件管理"><span class="gi g-orange"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3 7.5A2 2 0 0 1 5 5.5h3.6a2 2 0 0 1 1.5.7l1 1.3H19a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></span>文件管理</button>
+            <button class="gapp" data-toast="任务"><span class="gi g-pink"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></span>任务</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ 网页 ============ -->
+      <section class="screen" id="web">
+        <div class="page">
+          <div class="hero"><b>科技 · 深度</b></div>
+          <div class="art">
+            <h1>移动浏览器的下一次进化：把 AI 装进地址栏</h1>
+            <div class="meta">2026-12-07 · 8 分钟阅读 · 1.2 万</div>
+            <p>过去十年，手机浏览器的竞争集中在渲染速度、内存占用和广告拦截上。现在，入口本身在变——用户不再满足于“打开一个网址”，而是希望浏览器直接理解页面。</p>
+            <p>新的做法是把本地 AI 工作台接进浏览器：选中一段话，侧边就能总结、翻译、存进知识库；看到一篇长文，一键生成要点和待办。</p>
+            <div class="ad">广告位（原型占位）</div>
+            <p><span class="sel">这段是演示用的选中文本：把选中的内容直接发给元，让它提取结论并存成笔记。</span></p>
+            <p>浏览器外壳的差异正在缩小，真正的分水岭变成了“谁能把信息变成可用的知识”。</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ 工具箱（截图 1 的网格） ============ -->
+      <section class="screen" id="toolbox">
+        <div class="scroll">
+          <div class="head"><span class="ttl" style="font-size:20px">工具箱</span></div>
+          <div class="card" style="margin:0 12px;padding:6px 2px">
+            <div class="tools">
+              <button class="tool" data-toast="已收藏"><span class="tico"><svg><use href="#i-star"/></svg></span>收藏本页</button>
+              <button class="tool" data-toast="书签"><span class="tico"><svg><use href="#i-book"/></svg></span>书签</button>
+              <button class="tool" data-toast="历史"><span class="tico"><svg><use href="#i-hist"/></svg></span>历史</button>
+              <button class="tool" data-toast="下载"><span class="tico"><svg><use href="#i-dl"/></svg></span>下载</button>
+              <button class="tool" data-screen="web"><span class="tico"><svg><use href="#i-sync"/></svg></span>刷新</button>
+              <button class="tool" data-toast="阅读模式"><span class="tico"><svg><use href="#i-book"/></svg></span>阅读模式</button>
+              <button class="tool" data-toast="翻译"><span class="tico"><span style="font-size:18px">文A</span></span>翻译</button>
+              <button class="tool on" data-toast="夜间模式"><span class="tico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></span>夜间</button>
+              <button class="tool" data-toast="桌面模式"><span class="tico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg></span>桌面模式</button>
+              <button class="tool" data-screen="search"><span class="tico"><svg><use href="#i-search"/></svg></span>网页搜索</button>
+              <button class="tool" data-toast="截长图"><span class="tico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="6" y="3" width="12" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/></svg></span>截长图</button>
+              <button class="tool" data-toast="缩放"><span class="tico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="11" cy="11" r="6"/><path d="M20 20l-3.5-3.5M11 9v4M9 11h4"/></svg></span>缩放</button>
+              <button class="tool" data-toast="无痕浏览"><span class="tico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3 12h18M5 12l2-5h10l2 5M8 17h2M14 17h2"/></svg></span>无痕</button>
+              <button class="tool" data-toast="屏幕常亮"><span class="tico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5L19 19M19 5l-1.5 1.5M6.5 17.5L5 19"/></svg></span>屏幕常亮</button>
+              <button class="tool" data-toast="转 PDF"><span class="tico"><span style="font-size:13px;font-weight:700">PDF</span></span>转PDF</button>
+              <button class="tool" data-toast="朗读"><span class="tico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 12v-2M8 15V9M12 18V6M16 15V9M20 12v-2"/></svg></span>朗读</button>
+              <button class="tool" data-toast="开发者工具"><span class="tico"><span style="font-size:15px">&lt;/&gt;</span></span>开发者</button>
+              <button class="tool" data-toast="网站设置"><span class="tico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M14 4l6 6-8 8-4 1 1-4z"/></svg></span>网站设置</button>
+              <button class="tool red" data-screen="home"><span class="tico">✕</span>退出</button>
+            </div>
+          </div>
+
+          <div class="group">
+            <div class="gh">元 · 工作台</div>
+            <div class="card" style="padding:6px 2px">
+              <div class="tools">
+                <button class="tool" data-toast="对话"><span class="tico"><svg><use href="#i-spark"/></svg></span>对话</button>
+                <button class="tool" data-toast="笔记"><span class="tico"><svg><use href="#i-book"/></svg></span>笔记</button>
+                <button class="tool" data-toast="知识库"><span class="tico"><svg><use href="#i-grid"/></svg></span>知识库</button>
+                <button class="tool" data-toast="文件管理"><span class="tico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3 7.5A2 2 0 0 1 5 5.5h3.6a2 2 0 0 1 1.5.7l1 1.3H19a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></span>文件管理</button>
+                <button class="tool" data-toast="任务"><span class="tico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></span>任务</button>
+                <button class="tool" data-toast="记忆"><span class="tico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 5a3 3 0 1 0-5.997.125 4 4 0 0 0-2.526 5.77 4 4 0 0 0 .556 6.588A4 4 0 1 0 12 18Z"/><path d="M12 5a3 3 0 1 1 5.997.125 4 4 0 0 1 2.526 5.77 4 4 0 0 1-.556 6.588A4 4 0 1 1 12 18Z"/></svg></span>记忆</button>
+                <button class="tool" data-toast="记录"><span class="tico"><svg><use href="#i-hist"/></svg></span>记录</button>
+                <button class="tool" data-toast="定时"><span class="tico"><svg><use href="#i-clock"/></svg></span>定时</button>
+                <button class="tool" data-toast="插件"><span class="tico"><svg><use href="#i-ext"/></svg></span>插件</button>
+                <button class="tool" data-toast="技能"><span class="tico"><svg><use href="#i-star"/></svg></span>技能</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="group">
+            <div class="gh">规划中</div>
+            <div class="card" style="padding:6px 2px">
+              <div class="tools">
+                <button class="tool off"><span class="tico"><svg><use href="#i-sync"/></svg></span>跨端同步</button>
+                <button class="tool off"><span class="tico"><svg><use href="#i-dl"/></svg></span>网页投送</button>
+                <button class="tool off"><span class="tico"><span style="font-size:18px">文A</span></span>划词翻译</button>
+                <button class="tool off"><span class="tico"><svg><use href="#i-search"/></svg></span>语音助手</button>
+                <button class="tool off"><span class="tico"><svg><use href="#i-spark"/></svg></span>AI 摘要</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ 设置（截图 2/3 的分组卡片） ============ -->
+      <section class="screen" id="settings">
+        <div class="scroll">
+          <div class="head">
+            <button class="round" data-screen="home"><svg><use href="#i-back"/></svg></button>
+            <span class="ttl">设置</span>
+          </div>
+
+          <div class="group">
+            <div class="gh">通用设置</div>
+            <div class="card">
+              <button class="row" data-toast="语言：简体中文"><span class="rico i-lav"><span style="font-size:16px">文A</span></span><span class="lb">语言</span><span class="rv">简体中文</span><span class="chev">›</span></button>
+              <button class="row" data-toast="外观：跟随系统"><span class="rico i-lav"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18z" fill="currentColor" stroke="none"/></svg></span><span class="lb">外观设置</span><span class="chev">›</span></button>
+              <button class="row" data-toast="网页浏览设置"><span class="rico i-org"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 9h18"/></svg></span><span class="lb">网页浏览设置</span><span class="chev">›</span></button>
+              <button class="row" data-screen="search"><span class="rico i-grn"><svg><use href="#i-search"/></svg></span><span class="lb">搜索设置</span><span class="rv">Bing</span><span class="chev">›</span></button>
+            </div>
+          </div>
+
+          <div class="group">
+            <div class="gh">功能与安全</div>
+            <div class="card">
+              <button class="row" data-screen="exts"><span class="rico i-cyn"><svg><use href="#i-ext"/></svg></span><span class="lb">拓展设置</span><span class="rv">4 个已启用</span><span class="chev">›</span></button>
+              <button class="row" data-toast="下载设置"><span class="rico i-blue"><svg><use href="#i-dl"/></svg></span><span class="lb">下载设置</span><span class="chev">›</span></button>
+              <button class="row" data-toast="密码设置"><span class="rico i-pnk"><svg><use href="#i-lock"/></svg></span><span class="lb">密码设置</span><span class="chev">›</span></button>
+              <button class="row" data-toast="视频播放"><span class="rico i-lav"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M10 8.5l6 3.5-6 3.5z" fill="currentColor" stroke="none"/></svg></span><span class="lb">视频播放</span><span class="chev">›</span></button>
+            </div>
+          </div>
+
+          <div class="group">
+            <div class="gh">数据与同步</div>
+            <div class="card">
+              <button class="row" data-toast="元工作台：已连接"><span class="rico i-blue"><svg><use href="#i-cloud"/></svg></span><span class="lb">元工作台</span><span class="rv">已连接</span><span class="chev">›</span></button>
+              <button class="row" data-toast="备份 / 恢复"><span class="rico i-grn"><svg><use href="#i-sync"/></svg></span><span class="lb">备份 / 恢复</span><span class="chev">›</span></button>
+              <button class="row" data-toast="已清理缓存"><span class="rico i-org"><svg><use href="#i-brush"/></svg></span><span class="lb">清理缓存</span><span class="chev">›</span></button>
+            </div>
+          </div>
+
+          <div class="group">
+            <div class="gh">系统</div>
+            <div class="card">
+              <button class="row" data-toast="已请求设为默认"><span class="rico i-lav"><svg><use href="#i-check"/></svg></span><span class="lb">设置为默认浏览器</span><span class="chev">›</span></button>
+            </div>
+          </div>
+
+          <div class="group">
+            <div class="gh">关于</div>
+            <div class="card">
+              <button class="row" data-toast="版本 105.0.5195.24"><span class="rico i-gry"><svg><use href="#i-info"/></svg></span><span class="lb">关于此应用</span><span class="rv">105.0.5195.24</span><span class="chev">›</span></button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ 搜索页（截图 4） ============ -->
+      <section class="screen" id="search">
+        <div class="shead">
+          <button class="round" data-screen="home"><svg><use href="#i-back"/></svg></button>
+          <span class="t">搜索</span>
+          <button class="round" data-toast="已清空记录"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M4 7h16M9 7V5h6v2M7 7l1 13h8l1-13"/></svg></button>
+        </div>
+        <div class="slist">
+          <div class="srow"><span class="si" style="background:#2a2216;color:#f5a54a">Y</span><span class="st hi">https://yufankeji.top/s</span><span class="sx">×</span><span class="sx">↵</span></div>
+          <div class="srow"><span class="si"><svg width="15" height="15"><use href="#i-search"/></svg></span><span class="st">yufankeji.top/s</span><span class="sx">×</span><span class="sx">↵</span></div>
+          <div class="srow"><span class="si" style="background:#2a2216;color:#f5a54a">Y</span><span class="st">http://yufankeji.top/s</span><span class="sx">×</span><span class="sx">↵</span></div>
+        </div>
+        <div class="sbottom">
+          <div class="sinput">
+            <span class="eng">B</span>
+            <input value="https://yufankeji.top/s">
+            <span class="x">×</span>
+            <svg width="18" height="18" style="color:#8fb6ff"><use href="#i-search"/></svg>
+          </div>
+          <div class="chips">
+            <span class="chip">编辑</span><span class="chip">复制</span><span class="chip">粘贴</span>
+            <span class="chip key" style="margin-left:auto">www.</span><span class="chip key">.com</span><span class="chip key">.cn</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ 元工作台（原生：对话 / 笔记 / 任务） ============ -->
+      <section class="screen" id="yuan">
+        <div class="head">
+          <button class="round" data-screen="home"><svg><use href="#i-back"/></svg></button>
+          <span class="ttl">元</span>
+          <button class="round" data-toast="模型设置"><svg><use href="#i-gear"/></svg></button>
+        </div>
+
+        <div class="ytabs">
+          <button class="ytab on" data-ytab="chat">对话</button>
+          <button class="ytab" data-ytab="notes">笔记</button>
+          <button class="ytab" data-ytab="tasks">任务</button>
+        </div>
+
+        <div class="ybody on" id="y-chat">
+          <div class="turn">
+            <div class="q">帮我看看这篇报道的重点<span>7 秒</span></div>
+            <div class="a">
+              <div class="state">生成结束</div>
+              <div class="steps">
+                <span class="step done">读取页面</span>
+                <span class="step done">提取正文</span>
+                <span class="step done">整理要点</span>
+              </div>
+              <div class="text">
+                <p>三个要点：</p>
+                <p>1. 入口从「打开网址」变成「理解页面」<br>
+                2. 本地 AI 接管选文、总结、存库<br>
+                3. 浏览器竞争转向知识沉淀</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="ybody" id="y-notes">
+          <div class="nrow"><span class="nt"><b>移动浏览器的下一次进化</b><span>今天 · 网页摘录</span></span><span class="chev">›</span></div>
+          <div class="nrow"><span class="nt"><b>本周素材整理</b><span>昨天 · 12 项</span></span><span class="chev">›</span></div>
+          <div class="nrow"><span class="nt"><b>元·架构草稿</b><span>12-05</span></span><span class="chev">›</span></div>
+          <button class="wide-btn" style="margin:10px 0 0" data-toast="新建笔记">＋ 新建笔记</button>
+        </div>
+
+        <div class="ybody" id="y-tasks">
+          <div class="nrow"><span class="tick on">✓</span><span class="nt"><b style="text-decoration:line-through;color:var(--dim)">整理浏览器需求</b></span></div>
+          <div class="nrow"><span class="tick"></span><span class="nt"><b>补全知识库页面</b></span></div>
+          <div class="nrow"><span class="tick"></span><span class="nt"><b>把元工作台接到本地服务</b></span></div>
+          <div style="display:flex;gap:8px;padding:10px 0 0">
+            <input class="yin" placeholder="添加任务，回车确认" id="ytask-in">
+            <button class="ybtn" data-toast="已添加">添加</button>
+          </div>
+        </div>
+
+        <div class="chat-in" id="ychat-in">
+          <input placeholder="问点什么…" id="ychat-q">
+          <button data-ychat>发送</button>
+        </div>
+      </section>
+
+      <!-- ============ 扩展 ============ -->
+      <section class="screen" id="exts">
+        <div class="scroll">
+          <div class="head">
+            <button class="round" data-screen="home"><svg><use href="#i-back"/></svg></button>
+            <span class="ttl">扩展</span>
+            <button class="round" data-toast="从商店安装"><svg><use href="#i-plus"/></svg></button>
+          </div>
+          <div class="card" style="margin:0 12px">
+            <button class="row on" data-toggle="ext"><span class="rico i-pnk">🛡</span><span class="lb">uBlock Origin</span><span class="ck on">✓</span></button>
+            <button class="row on" data-toggle="ext"><span class="rico i-org">🐵</span><span class="lb">Tampermonkey</span><span class="ck on">✓</span></button>
+            <button class="row" data-toggle="ext"><span class="rico i-cyn">🌐</span><span class="lb">沉浸式翻译</span><span class="ck"></span></button>
+            <button class="row on" data-toggle="ext"><span class="rico i-blue">🔑</span><span class="lb">Bitwarden</span><span class="ck on">✓</span></button>
+            <button class="row on" data-toggle="ext"><span class="rico i-lav">元</span><span class="lb">元 · 网页助手</span><span class="ck on">✓</span></button>
+          </div>
+          <button class="row" style="margin:14px 12px;border:1px dashed #2a2b31;border-radius:16px;justify-content:center;color:#8b909a;min-height:50px" data-toast="打开 Chrome 应用商店">从 Chrome 应用商店安装扩展…</button>
+        </div>
+      </section>
+
+      <!-- ============ 标签页 ============ -->
+      <section class="screen" id="tabs">
+        <div class="head"><span class="ttl" style="font-size:20px">标签页</span><span style="font-size:12px;color:#8b909a">3 个</span></div>
+        <div class="scroll" style="padding:0 12px">
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+            <div class="card" style="border-radius:16px"><div style="height:104px;background:#1b1c20;display:flex;align-items:center;justify-content:center;color:#4c5566"><svg width="26" height="26"><use href="#i-book"/></svg></div><div style="padding:9px"><b style="display:block;font-size:12px">移动浏览器的下一次进化</b><span style="font-size:10px;color:#8b909a">tech.example.com</span></div></div>
+            <div class="card" style="border-radius:16px"><div style="height:104px;background:#1b1c20;display:flex;align-items:center;justify-content:center;color:#4c5566"><svg width="26" height="26"><use href="#i-grid"/></svg></div><div style="padding:9px"><b style="display:block;font-size:12px">知识库 · 本周新增 12 条</b><span style="font-size:10px;color:#8b909a">yuan.local</span></div></div>
+            <button class="card" style="border-radius:16px;min-height:150px;border:1px dashed #2a2b31;background:none;color:#8b909a;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px" data-screen="home"><svg width="24" height="24"><use href="#i-plus"/></svg><span style="font-size:11px">新标签页</span></button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 底部栏 -->
+      <nav class="bar">
+        <button class="bbtn" data-screen="web"><svg><use href="#i-back"/></svg></button>
+        <button class="bbtn" data-screen="home"><svg><use href="#i-home"/></svg></button>
+        <div class="addr" data-screen="search"><svg><use href="#i-lock"/></svg><span>tech.example.com/2026/12/browser-ai</span></div>
+        <button class="num" data-screen="tabs">3</button>
+        <button class="bbtn" data-menu><svg><use href="#i-menu"/></svg></button>
+      </nav>
+
+      <div class="mask" id="mask"></div>
+
+      <!-- 菜单 -->
+      <div class="sheet" id="menu">
+        <div class="grab"></div>
+        <div class="mrow" data-screen="home"><span class="mi"><svg><use href="#i-plus"/></svg></span>新标签页<em>元主页</em></div>
+        <div class="mrow" data-screen="toolbox"><span class="mi"><svg><use href="#i-grid"/></svg></span>工具箱<em>24 个</em></div>
+        <div class="mrow" data-screen="exts"><span class="mi"><svg><use href="#i-ext"/></svg></span>扩展<em>4 个</em></div>
+        <div class="mrow" data-screen="settings"><span class="mi"><svg><use href="#i-gear"/></svg></span>设置</div>
+        <div class="mrow" data-screen="yuan"><span class="mi">元</span>元工作台<em>对话 / 笔记 / 任务</em></div>
+      </div>
+
+      <div class="toast" id="toast"></div>
+    </div>
+  </div>
+
+  <div class="frame">
+    <h3>元浏览器 · 原型</h3>
+    <button data-screen="home">① 主页</button>
+    <button data-screen="web">② 网页</button>
+    <button data-screen="toolbox">③ 工具箱</button>
+    <button data-screen="settings">④ 设置</button>
+    <button data-screen="search">⑤ 搜索页</button>
+    <button data-screen="exts">⑥ 扩展</button>
+    <button data-screen="tabs">⑦ 标签页</button>
+    <button data-menu>⑧ 菜单</button>
+    <button data-screen="yuan">⑨ 元工作台</button>
+  </div>
+</div>
+
+<script>
+  var mask = document.getElementById('mask');
+  var menu = document.getElementById('menu');
+  function closeAll(){ menu.classList.remove('on'); mask.classList.remove('on'); }
+  function go(id){
+    document.querySelectorAll('.screen').forEach(function(x){ x.classList.toggle('on', x.id === id); });
+    document.body.classList.toggle('searching', id === 'search');
+    if (id === 'yuan') setYuanTab('chat');
+    var inp = document.querySelector('#search input');
+    if (id === 'search' && inp) setTimeout(function(){ inp.focus(); }, 60);
+  }
+  function setYuanTab(tab){
+    document.querySelectorAll('.ytab').forEach(function(b){ b.classList.toggle('on', b.dataset.ytab === tab); });
+    document.querySelectorAll('.ybody').forEach(function(p){ p.classList.toggle('on', p.id === 'y-' + tab); });
+    var ci = document.getElementById('ychat-in');
+    if (ci) ci.classList.toggle('show', tab === 'chat');
+  }
+  document.addEventListener('click', function(e){
+    var yt = e.target.closest('[data-ytab]');
+    if (yt) { setYuanTab(yt.dataset.ytab); return; }
+    if (e.target.closest('[data-ychat]')) {
+      var q = document.getElementById('ychat-q');
+      var text = (q.value || '').trim();
+      if (!text) return;
+      q.value = '';
+      var box = document.getElementById('y-chat');
+      var t0 = Date.now();
+
+      var card = document.createElement('div');
+      card.className = 'turn';
+      card.innerHTML =
+        '<div class="q"><span class="qt"></span><span class="qtime">0.0 秒</span></div>' +
+        '<div class="a"><div class="state"><span class="spin"></span><span class="st">思考中</span></div>' +
+        '<div class="steps"></div><div class="text"></div></div>';
+      card.querySelector('.qt').textContent = text;
+      box.appendChild(card);
+
+      var steps = card.querySelector('.steps');
+      var st = card.querySelector('.st');
+      var state = card.querySelector('.state');
+      var out = card.querySelector('.text');
+      var qtime = card.querySelector('.qtime');
+
+      function chip(label) {
+        var s = document.createElement('span');
+        s.className = 'step';
+        s.textContent = label;
+        steps.appendChild(s);
+        setTimeout(function(){ s.classList.add('done'); }, 220);
+      }
+      function scroll() { box.scrollTop = box.scrollHeight; }
+      function tick() { qtime.textContent = ((Date.now() - t0) / 1000).toFixed(1) + ' 秒'; }
+      var timer = setInterval(tick, 200);
+
+      setTimeout(function () { chip('读取页面'); st.textContent = '正在读取网页'; scroll(); }, 420);
+      setTimeout(function () { chip('提取正文'); st.textContent = '正在整理工具结果'; scroll(); }, 950);
+      setTimeout(function () {
+        state.innerHTML = '<span class="spin"></span><span class="st">生成中</span>';
+        st = state.querySelector('.st');
+        out.innerHTML = '<p>（演示）这里开始流式输出，格式和 PC 一致：</p><p>一轮对话一张卡，上面是问题，下面是状态、步骤和回答。</p>';
+        scroll();
+      }, 1500);
+      setTimeout(function () {
+        clearInterval(timer);
+        state.textContent = '生成结束';
+        out.innerHTML =
+          '<p>三个要点：</p><p>1. 入口从「打开网址」变成「理解页面」<br>' +
+          '2. 本地 AI 接管选文、总结、存库<br>3. 浏览器竞争转向知识沉淀</p>';
+        tick();
+        scroll();
+      }, 2600);
+      scroll();
+      return;
+    }
+    var tick = e.target.closest('.tick');
+    if (tick) {
+      tick.classList.toggle('on');
+      tick.textContent = tick.classList.contains('on') ? '✓' : '';
+      var label = tick.parentElement.querySelector('b');
+      if (label) {
+        label.style.textDecoration = tick.classList.contains('on') ? 'line-through' : 'none';
+        label.style.color = tick.classList.contains('on') ? '#8b909a' : '';
+      }
+    }
+  });
+  document.addEventListener('click', function(e){
+    if (e.target.closest('#home-ask')) { closeAll(); go('search'); return; }
+    var s = e.target.closest('[data-screen]');
+    if (s) { closeAll(); go(s.dataset.screen); return; }
+    if (e.target.closest('[data-menu]')) { closeAll(); menu.classList.add('on'); mask.classList.add('on'); return; }
+    var tg = e.target.closest('[data-toggle]');
+    if (tg) {
+      var on = tg.classList.toggle('on');
+      var ck = tg.querySelector('.ck');
+      if (ck) ck.classList.toggle('on', on);
+      return;
+    }
+    if (e.target.id === 'mask') { closeAll(); return; }
+    var t = e.target.closest('[data-toast]');
+    if (t) {
+      var el = document.getElementById('toast');
+      el.textContent = t.dataset.toast;
+      el.classList.add('on');
+      clearTimeout(window.__tt);
+      window.__tt = setTimeout(function(){ el.classList.remove('on'); }, 1800);
+    }
+  });
+</script>
+</body>
+</html>

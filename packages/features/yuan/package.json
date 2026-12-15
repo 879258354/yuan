@@ -1,0 +1,16 @@
+﻿{
+  "name": "@yuan/yuan",
+  "version": "1.0.0",
+  "description": "元 元核心：真实的学习/回忆/持久化记忆图",
+  "type": "module",
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {},
+  "devDependencies": {
+    "@types/node": "latest",
+    "typescript": "^5.7.0"
+  }
+}

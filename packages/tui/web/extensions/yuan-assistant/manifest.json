@@ -1,0 +1,19 @@
+{
+  "manifest_version": 3,
+  "name": "元 · 网页助手",
+  "version": "1.0.0",
+  "description": "把网页和选中文字交给元：保存到知识库、提问、翻译。",
+  "permissions": ["contextMenus", "activeTab", "scripting", "storage"],
+  "host_permissions": ["http://*/*", "https://*/*"],
+  "background": { "service_worker": "background.js" },
+  "options_page": "options.html",
+  "action": { "default_title": "交给元" },
+  "content_scripts": [
+    {
+      "matches": ["http://*/*", "https://*/*"],
+      "js": ["content.js"],
+      "css": ["content.css"],
+      "run_at": "document_end"
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json.schemastore.org/package.json",
+  "name": "@yuan/tui",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "scripts": {
+    "dev": "bun run src/index.ts",
+    "server": "bun run server.ts",
+    "build": "bun build server.ts --target=bun --outfile=dist/server.js",
+    "typecheck": "tsc --noEmit"
+  },
+  "bin": {
+    "yuan": "./bin/yuan"
+  },
+  "dependencies": {
+    "openai": "^7.32.0"
+  },
+  "devDependencies": {
+    "@types/bun": "latest",
+    "@types/node": "latest",
+    "typescript": "^5.7.0"
+  }
+}

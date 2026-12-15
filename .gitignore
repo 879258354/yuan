@@ -1,0 +1,36 @@
+node_modules/
+dist/
+.env
+.env.local
+*.log
+coverage/
+.vitest/
+.yuan-config.json
+.yuan/
+projects/
+chats/
+sessions/
+subagent-results/
+*.tgz
+server.err
+packages/tui/test-*.json
+.pick.tmp
+plugins/.cache/
+
+wiki/
+
+# 鏍圭洰褰曚复鏃惰剼鏈紙璋冭瘯鐢紝闈為」鐩唬鐮侊級
+/add.js
+/fibonacci.js
+/sum1to10.js
+/yuan_test.txt
+
+# 涓汉闀挎湡璁板繂锛堝惈鐢ㄦ埛鐢诲儚涓庡巻鍙诧紝鍕挎彁浜わ級
+knowledge/memory/
+
+# 编译产物（二进制不提交）
+*.exe
+*.ico
+
+# 桌面宠物（个人照片资产，不公开）
+desktop-pet/

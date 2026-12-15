@@ -1,0 +1,17 @@
+﻿{
+  "name": "@yuan/agent-core",
+  "version": "0.1.0",
+  "description": "元 Agent Core - Event-driven agent runtime with tool execution",
+  "type": "module",
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "scripts": {
+    "build": "tsc",
+    "test": "vitest"
+  },
+  "dependencies": {},
+  "devDependencies": {
+    "typescript": "^5.5.0"
+  },
+  "license": "MIT"
+}

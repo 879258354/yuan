@@ -1,0 +1,16 @@
+{
+  "name": "@yuan/todo",
+  "version": "1.0.0",
+  "description": "Yuan Todo System - Simple todo list with JSON persistence",
+  "type": "module",
+  "main": "./index.ts",
+  "types": "./index.ts",
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {},
+  "devDependencies": {
+    "@types/node": "latest",
+    "typescript": "^5.7.0"
+  }
+}

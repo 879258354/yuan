@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="theme-color" content="#0b0d13">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>元</title>
+<link rel="manifest" href="/m/manifest.webmanifest">
+<link rel="icon" href="/m/icons/icon-192.png">
+<link rel="apple-touch-icon" href="/m/icons/icon-192.png">
+<link rel="stylesheet" href="/m/app.css">
+</head>
+<body>
+
+<div class="app">
+
+  <!-- 主页 -->
+  <section class="view" id="v-home">
+    <div class="home-in">
+      <div class="brand">YUAN</div>
+      <div class="ask">
+        <input id="ask" placeholder="搜索或直接提问" enterkeyhint="send" autocomplete="off" autocapitalize="off" spellcheck="false">
+        <button class="ask-go" id="ask-go" aria-label="发送">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h13"/><path d="M13 6l6 6-6 6"/></svg>
+        </button>
+      </div>
+      <div class="grid" id="home-grid"></div>
+      <div class="recent" id="home-recent"></div>
+    </div>
+  </section>
+
+  <!-- 对话 -->
+  <section class="view" id="v-chat">
+    <header class="vhead">
+      <button class="hbtn" data-back aria-label="返回">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>
+      </button>
+      <div class="vtitle" id="chat-title">对话</div>
+      <button class="hbtn" id="chat-more" aria-label="更多">⋯</button>
+    </header>
+    <div class="msgs" id="msgs"></div>
+    <div class="composer">
+      <div class="cbox">
+        <textarea id="cin" rows="1" placeholder="问点什么…" enterkeyhint="send"></textarea>
+        <button class="send" id="csend" aria-label="发送">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5"/><path d="M5 12l7-7 7 7"/></svg>
+        </button>
+        <button class="stop" id="cstop">停止</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 知识 / 笔记 -->
+  <section class="view" id="v-notes">
+    <header class="vhead">
+      <button class="hbtn" data-back aria-label="返回">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>
+      </button>
+      <div class="vtitle" id="notes-title">笔记</div>
+      <button class="hbtn" id="note-new" aria-label="新建">＋</button>
+    </header>
+    <div class="searchbar">
+      <div class="seg kinds" id="notes-kind">
+        <button data-kind="note">笔记</button>
+        <button data-kind="wiki">资料</button>
+      </div>
+      <input id="note-q" placeholder="搜索标题、正文" autocomplete="off">
+    </div>
+    <div class="list" id="notes-list"></div>
+  </section>
+
+  <!-- 素材 -->
+  <section class="view" id="v-assets">
+    <header class="vhead">
+      <button class="hbtn" data-back aria-label="返回">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>
+      </button>
+      <div class="vtitle">素材</div>
+      <button class="hbtn" id="asset-up" aria-label="上传">＋</button>
+    </header>
+    <div class="grid-assets" id="assets-grid"></div>
+    <input type="file" id="asset-file" accept="image/*,video/*,audio/*,.pdf" multiple hidden>
+  </section>
+
+  <!-- 任务 -->
+  <section class="view" id="v-issues">
+    <header class="vhead">
+      <button class="hbtn" data-back aria-label="返回">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>
+      </button>
+      <div class="vtitle">任务</div>
+      <span class="hsp"></span>
+    </header>
+    <div class="searchbar"><input id="task-in" placeholder="添加任务，回车确认" enterkeyhint="done" maxlength="80"></div>
+    <div class="list" id="tasks-list"></div>
+  </section>
+
+  <!-- 笔记详情 -->
+  <section class="view" id="v-note">
+    <header class="vhead">
+      <button class="hbtn" data-back aria-label="返回">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>
+      </button>
+      <div class="vtitle" id="note-title">笔记</div>
+      <button class="hbtn" id="note-save" aria-label="保存">存</button>
+    </header>
+    <textarea class="note-editor" id="note-body" placeholder="写点什么…"></textarea>
+    <div class="note-hint" id="note-hint"></div>
+  </section>
+
+  <!-- 设置 -->
+  <section class="view" id="v-settings">
+    <header class="vhead">
+      <button class="hbtn" data-back aria-label="返回">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>
+      </button>
+      <div class="vtitle">设置</div>
+      <span class="hsp"></span>
+    </header>
+    <div class="set-list">
+      <div class="set-sec">模型</div>
+      <button class="set-row" data-set="model"><span>模型</span><b id="set-model">—</b><i>›</i></button>
+      <button class="set-row" data-set="mode"><span>运行模式</span><b id="set-mode">代理</b><i>›</i></button>
+
+      <div class="set-sec">对话</div>
+      <button class="set-row" data-set="perm"><span>权限</span><b id="set-perm">完全访问</b><i>›</i></button>
+
+      <div class="set-sec">外观</div>
+      <button class="set-row" data-set="theme"><span>主题</span><b id="set-theme-v">深色</b><i>›</i></button>
+
+      <div class="set-sec">浏览器</div>
+      <button class="set-row" data-set="browser"><span>内核与设置</span><b id="set-browser">WebView</b><i>›</i></button>
+
+      <div class="set-sec">数据</div>
+      <button class="set-row" data-set="backup"><span>备份到本机</span><b></b><i>›</i></button>
+      <button class="set-row" data-set="sync"><span>云同步</span><b id="set-sync">未配置</b><i>›</i></button>
+      <button class="set-row" data-set="server"><span>服务器</span><b id="set-server-v">—</b><i>›</i></button>
+
+      <div class="set-sec">关于</div>
+      <div class="set-row static"><span>版本</span><b>元 · 手机端</b></div>
+      <div class="set-row static"><span>内核</span><b id="set-kernel">Chromium</b></div>
+    </div>
+  </section>
+
+  <!-- 浏览器内核设置 -->
+  <section class="view" id="v-bset">
+    <header class="vhead">
+      <button class="hbtn" data-back aria-label="返回">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>
+      </button>
+      <div class="vtitle">浏览器设置</div>
+      <span class="hsp"></span>
+    </header>
+    <div class="set-list">
+      <div class="set-item"><span>搜索引擎</span>
+        <select id="b-engine">
+          <option value="bing">Bing</option>
+          <option value="google">Google</option>
+          <option value="baidu">百度</option>
+          <option value="ddg">DuckDuckGo</option>
+        </select>
+      </div>
+      <div class="set-item"><span>主页</span><input id="b-home" placeholder="新标签页"></div>
+      <div class="set-item"><span>启动恢复标签页</span><label class="sw"><input type="checkbox" id="b-restore" checked><i></i></label></div>
+      <div class="set-item"><span>无痕浏览（不记历史）</span><label class="sw"><input type="checkbox" id="b-incognito"><i></i></label></div>
+      <div class="set-sec">内核</div>
+      <div class="set-item"><span>桌面模式（UA）</span><em class="tag">安卓版</em><label class="sw"><input type="checkbox" id="b-desktop"><i></i></label></div>
+      <div class="set-item"><span>广告拦截</span><em class="tag">安卓版</em><label class="sw"><input type="checkbox" id="b-adblock"><i></i></label></div>
+      <div class="set-item"><span>JavaScript</span><em class="tag">安卓版</em><label class="sw"><input type="checkbox" id="b-js" checked><i></i></label></div>
+      <div class="set-item"><span>图片加载</span><em class="tag">安卓版</em><label class="sw"><input type="checkbox" id="b-images" checked><i></i></label></div>
+      <div class="set-item"><span>内核版本</span><b id="b-kernel">Chromium · WebView</b></div>
+      <div class="set-sec">数据</div>
+      <div class="set-item"><span>浏览历史</span><button class="mini" data-clear="hist">清除</button></div>
+      <div class="set-item"><span>书签与主页图标</span><button class="mini" data-clear="bm">清除</button></div>
+      <div class="set-item"><span>全部浏览数据</span><button class="mini danger" data-clear="all">清除</button></div>
+      <div class="set-item"><span>版本</span><b>元 · 手机端</b></div>
+    </div>
+  </section>
+
+  <!-- 浏览器 -->
+  <section class="view" id="v-browser">
+    <div class="browser-empty" id="browser-empty">
+      <div class="quick" id="quick-links"></div>
+      <p>受网页同源策略限制，部分站点可能拒绝在应用内显示；可用下方按钮转到系统浏览器。</p>
+      <button class="wide-btn" id="open-external">用系统浏览器打开</button>
+    </div>
+    <iframe id="frame" class="frame" referrerpolicy="no-referrer" sandbox="allow-same-origin allow-scripts allow-forms allow-popups"></iframe>
+  </section>
+
+</div>
+
+<!-- 底部浏览器栏 -->
+<nav class="bar" id="bar">
+  <button class="bbtn" id="bar-back" aria-label="返回"></button>
+  <button class="bbtn" id="bar-tabs" aria-label="会话"></button>
+  <div class="burl"><input id="bar-url" placeholder="搜索或输入网址" enterkeyhint="go" autocomplete="off" autocapitalize="off" spellcheck="false"></div>
+  <button class="bnum" id="bar-num">0</button>
+  <button class="bbtn" id="bar-menu" aria-label="菜单"></button>
+</nav>
+
+<div class="asset-view" id="asset-view">
+  <button class="ax" id="asset-close" aria-label="关闭">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+  </button>
+  <div id="asset-stage"></div>
+  <div class="an" id="asset-name"></div>
+</div>
+
+<div class="mask" id="mask"></div>
+<section class="sheet" id="sheet"></section>
+<div class="toast" id="toast"></div>
+
+<script src="/m/app.js"></script>
+</body>
+</html>

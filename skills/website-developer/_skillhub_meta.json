@@ -1,0 +1,11 @@
+{
+  "name": "网站项目开发助手",
+  "installedAt": 1794989387581,
+  "source": "marketplace",
+  "version": "1.0.0",
+  "skillId": "skill_2122959433819799552",
+  "pay_mode": 0,
+  "description_zh": "当用户想要创建、设计、优化或迭代一个专业的网页网站项目（含静态网站、多页网站、产品展示页、内容站等）时使用， 覆盖网站开发完整流程：需求分析、项目规划、结构搭建、样式设计、交互实现、代码校验与质量评估， 输出专业、可交付、符合响应式与规范要求的网页项目。适用于想搭建官网、产品页面、内容网站或进行网页项目优化的用户。",
+  "description_en": "Use when the user wants to create, design, optimize, or iterate a professional web website project (including static sites, multi-page sites, product showcase pages, content sites, etc.). Covers the complete website development workflow: requirement analysis, project planning, structure building, styling design, interaction implementation, code validation and quality evaluation, outputting professional, deliverable, responsive, and specification-compliant web projects. For users who want to build official websites, product pages, content sites, or optimize web projects.",
+  "iconSource": "letter:auto"
+}

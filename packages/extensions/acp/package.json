@@ -1,0 +1,18 @@
+{
+  "name": "@yuan/acp",
+  "version": "0.1.0",
+  "description": "元 ACP Client - Agent Client Protocol（把 opencode 这类外部 AI 接进来）",
+  "type": "module",
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "scripts": {
+    "build": "tsc",
+    "test": "bun test"
+  },
+  "dependencies": {},
+  "devDependencies": {
+    "@types/bun": "^1.4.2",
+    "typescript": "^5.5.0"
+  },
+  "license": "MIT"
+}

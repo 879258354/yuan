@@ -1,0 +1,18 @@
+﻿{
+  "name": "@yuan/issues",
+  "version": "1.0.0",
+  "description": "元 Issue System - Based on Multica",
+  "type": "module",
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {},
+  "devDependencies": {
+    "@types/node": "latest",
+    "typescript": "^5.7.0",
+    "vitest": "^2.0.0"
+  }
+}

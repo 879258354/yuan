@@ -1,0 +1,23 @@
+﻿{
+  "name": "@yuan/llm",
+  "version": "0.1.0",
+  "description": "元 LLM - Unified multi-provider LLM API",
+  "type": "module",
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "exports": {
+    ".": "./src/index.ts",
+    "./providers/openai": "./src/providers/openai.ts",
+    "./providers/anthropic": "./src/providers/anthropic.ts",
+    "./providers/ollama": "./src/providers/ollama.ts"
+  },
+  "scripts": {
+    "build": "tsc",
+    "test": "vitest"
+  },
+  "dependencies": {},
+  "devDependencies": {
+    "typescript": "^5.5.0"
+  },
+  "license": "MIT"
+}
